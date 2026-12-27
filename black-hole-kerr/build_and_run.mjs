@@ -24,12 +24,12 @@ import { Asm, buildAndRunElf, emitFastCos, emitPostPipeline, loadHex } from "../
 const OUT = "C:/Users/riyat/Work/ZeroTest/zero-demos/black-hole-kerr";
 mkdirSync(OUT, { recursive: true });
 
-export const W = 640, H = 360, BW = 160, BH = 90;
+export const W = 1920, H = 1080, BW = 480, BH = 270;
 const VA_TEXT = 0x401000, VA_RO = 0x405000, VA_ACES_RO = 0x405000, VA_SRGB_RO = 0x405100;
 export const VA_SCENE = 0x405200;
 export const VA_KNOTS = 0x405700; // 16 vec4f orbiting plasma knots (kx, kz, inv_sigma2, intensity)
 export const N_KNOTS = 24;
-const VA_HDR = 0x406000, VA_BLOOM_A = 0x790000, VA_BLOOM_B = 0x7d0000, VA_OUT = 0x810000, VA_RGB8 = 0xba0000, VA_PNG = 0xc50000;
+const VA_HDR = 0x406000, VA_BLOOM_A = 0x2400000, VA_BLOOM_B = 0x2600000, VA_OUT = 0x2800000, VA_RGB8 = 0x4800000, VA_PNG = 0x4e00000;
 
 export const routines = [
   { name: "fbm_ridged_2d",    va: 0x403000, bytes: loadHex("catalog/shade/fbm_ridged_2d@0.0.0/x86_64/code.hex") },
@@ -428,7 +428,7 @@ emitPostPipeline(a, { W, H, BW, BH, VA_HDR, VA_BLOOM_A, VA_BLOOM_B, VA_OUT, VA_R
 
 const built = a.build(VA_TEXT);
 export function buildKerrElf() {
-  buildAndRunElf({ outDir: OUT, name: "black-hole-kerr", pngName: "kerr_frame0.png", built, routines, roBuf, bssSize: 0x920000 });
+  buildAndRunElf({ outDir: OUT, name: "black-hole-kerr", pngName: "kerr_frame0.png", built, routines, roBuf, bssSize: 0x5100000 });
 }
 
 if (import.meta.url.endsWith(process.argv[1]?.replace(/\\/g, "/") || "___")) {

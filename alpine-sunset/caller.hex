@@ -348,24 +348,24 @@
 0791: 41 0f 29 04 24               ; movaps [r12], xmm0 (store RGBA32F)
 0796: 49 83 c4 10                  ; add r12, 16
 079a: 41 ff c6                     ; inc r14d (px++)
-079d: 41 81 fe 80 02 00 00         ; cmp r14d, W
+079d: 41 81 fe 80 07 00 00         ; cmp r14d, W
 07a4: 0f 82 77 f8 ff ff            ; jb loop_x
 07aa: 41 ff c5                     ; inc r13d (py++)
-07ad: 41 81 fd 68 01 00 00         ; cmp r13d, H
+07ad: 41 81 fd 38 04 00 00         ; cmp r13d, H
 07b4: 0f 82 64 f8 ff ff            ; jb loop_y
 07ba: 48 bf 00 60 40 00 00 00 00 00 ; mov rdi, VA_RGBAF
-07c4: 48 be 00 00 79 00 00 00 00 00 ; mov rsi, VA_RGB8
-07ce: ba 00 84 03 00               ; mov edx, COUNT
+07c4: 48 be 00 00 40 02 00 00 00 00 ; mov rsi, VA_RGB8
+07ce: ba 00 a4 1f 00               ; mov edx, COUNT
 07d3: 48 b9 00 51 40 00 00 00 00 00 ; mov rcx, VA_SRGB_RO
 07dd: e8 de 24 00 00               ; call img/linear_to_srgb
-07e2: 48 bf 00 00 79 00 00 00 00 00 ; mov rdi, VA_RGB8
-07ec: be 80 02 00 00               ; mov esi, W
-07f1: ba 68 01 00 00               ; mov edx, H
-07f6: 48 b9 00 00 84 00 00 00 00 00 ; mov rcx, VA_PNG
+07e2: 48 bf 00 00 40 02 00 00 00 00 ; mov rdi, VA_RGB8
+07ec: be 80 07 00 00               ; mov esi, W
+07f1: ba 38 04 00 00               ; mov edx, H
+07f6: 48 b9 00 00 a0 02 00 00 00 00 ; mov rcx, VA_PNG
 0800: e8 fb 25 00 00               ; call img/write_png_stored
 0805: 48 89 c2                     ; mov rdx, rax (png_bytes)
 0808: bf 01 00 00 00               ; mov edi, 1 (stdout)
-080d: 48 be 00 00 84 00 00 00 00 00 ; mov rsi, VA_PNG
+080d: 48 be 00 00 a0 02 00 00 00 00 ; mov rsi, VA_PNG
 0817: e8 24 28 00 00               ; call sys/write_all
 081c: 31 ff                        ; xor edi, edi
 081e: e8 5d 28 00 00               ; call sys/exit

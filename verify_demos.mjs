@@ -144,7 +144,7 @@ function verifyPngAndMetrics(pngPath, expectedW, expectedH) {
 }
 
 function verifyDeterminism(wslElfPath, expectedShaPrefix) {
-  const out = execFileSync("wsl", ["sh", "-c", `'${wslElfPath}'`], { maxBuffer: 4 * 1024 * 1024 });
+  const out = execFileSync("wsl", ["sh", "-c", `'${wslElfPath}'`], { maxBuffer: 24 * 1024 * 1024 });
   const got = sha256(out).slice(0, 16);
   assert.equal(got, expectedShaPrefix, `NON-DETERMINISTIC output: ${got} !== ${expectedShaPrefix}`);
   return true;
@@ -172,7 +172,7 @@ const DEMOS = [
   },
   {
     name: "fluid-cosmos",
-    w: 640, h: 360,
+    w: 1920, h: 1080,
     elf: join(DEMOS_ROOT, "fluid-cosmos/fluid-cosmos.elf"),
     wsl: "/mnt/c/Users/riyat/Work/ZeroTest/zero-demos/fluid-cosmos/fluid-cosmos.elf",
     png: join(DEMOS_ROOT, "fluid-cosmos/fluid_cosmos.png"),
@@ -190,7 +190,7 @@ const DEMOS = [
   },
   {
     name: "alpine-sunset",
-    w: 640, h: 360,
+    w: 1920, h: 1080,
     elf: join(DEMOS_ROOT, "alpine-sunset/alpine-sunset.elf"),
     wsl: "/mnt/c/Users/riyat/Work/ZeroTest/zero-demos/alpine-sunset/alpine-sunset.elf",
     png: join(DEMOS_ROOT, "alpine-sunset/alpine_sunset.png"),
@@ -207,7 +207,7 @@ const DEMOS = [
   },
   {
     name: "black-hole",
-    w: 640, h: 360,
+    w: 1920, h: 1080,
     elf: join(DEMOS_ROOT, "black-hole/black-hole.elf"),
     wsl: "/mnt/c/Users/riyat/Work/ZeroTest/zero-demos/black-hole/black-hole.elf",
     png: join(DEMOS_ROOT, "black-hole/black_hole.png"),
@@ -222,7 +222,7 @@ const DEMOS = [
   },
   {
     name: "abyss-caustics",
-    w: 640, h: 360,
+    w: 1920, h: 1080,
     elf: join(DEMOS_ROOT, "abyss-caustics/abyss-caustics.elf"),
     wsl: "/mnt/c/Users/riyat/Work/ZeroTest/zero-demos/abyss-caustics/abyss-caustics.elf",
     png: join(DEMOS_ROOT, "abyss-caustics/abyss_caustics.png"),
@@ -239,7 +239,7 @@ const DEMOS = [
   },
   {
     name: "ferrofluid",
-    w: 640, h: 360,
+    w: 1920, h: 1080,
     elf: join(DEMOS_ROOT, "ferrofluid/ferrofluid.elf"),
     wsl: "/mnt/c/Users/riyat/Work/ZeroTest/zero-demos/ferrofluid/ferrofluid.elf",
     png: join(DEMOS_ROOT, "ferrofluid/ferrofluid.png"),
@@ -255,7 +255,7 @@ const DEMOS = [
   },
   {
     name: "fjord-volumetric",
-    w: 640, h: 360,
+    w: 1920, h: 1080,
     elf: join(DEMOS_ROOT, "fjord-volumetric/fjord-volumetric.elf"),
     wsl: "/mnt/c/Users/riyat/Work/ZeroTest/zero-demos/fjord-volumetric/fjord-volumetric.elf",
     png: join(DEMOS_ROOT, "fjord-volumetric/fjord_volumetric.png"),
@@ -272,7 +272,7 @@ const DEMOS = [
   },
   {
     name: "black-hole-kerr",
-    w: 640, h: 360,
+    w: 1920, h: 1080,
     elf: join(DEMOS_ROOT, "black-hole-kerr/black-hole-kerr.elf"),
     wsl: "/mnt/c/Users/riyat/Work/ZeroTest/zero-demos/black-hole-kerr/black-hole-kerr.elf",
     png: join(DEMOS_ROOT, "black-hole-kerr/kerr_frame0.png"),

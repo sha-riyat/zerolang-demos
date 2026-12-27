@@ -17,8 +17,8 @@ const REPO = "C:/Users/riyat/Work/ZeroTest/zerolang";
 const OUT = "C:/Users/riyat/Work/ZeroTest/zero-demos/alpine-sunset";
 mkdirSync(OUT, { recursive: true });
 
-const W = 640;
-const H = 360;
+const W = 1920;
+const H = 1080;
 const COUNT = W * H;
 
 // Tiny exact x86-64 + SSE4.1 opcode emitter (pure hand-encoded bytes, zero external assembler/compiler)
@@ -163,8 +163,8 @@ const VA_AGX_RO = 0x405000;
 const VA_SRGB_RO = 0x405100;
 const VA_SCENE = 0x405200;
 const VA_RGBAF = 0x406000;
-const VA_RGB8  = 0x790000;
-const VA_PNG   = 0x840000;
+const VA_RGB8  = 0x2400000;
+const VA_PNG   = 0x2a00000;
 
 const routines = [
   { name: "sky_atmosphere",   va: 0x403000, bytes: loadHex("catalog/shade/sky_atmosphere@0.0.0/x86_64/code.hex") },
@@ -723,7 +723,7 @@ elf.writeUInt16LE(4, 0x38);
 writePhdr(0, 1, 4, 0x0000, 0x400000, 0x1000, 0x1000);
 writePhdr(1, 1, 5, 0x1000, 0x401000, 0x4000, 0x4000);
 writePhdr(2, 1, 4, 0x5000, 0x405000, 0x1000, 0x1000);
-writePhdr(3, 1, 6, 0x6000, 0x406000, 0x0000, 0x560000);
+writePhdr(3, 1, 6, 0x6000, 0x406000, 0x0000, 0x2d00000);
 
 if (built.bytes.length > 0x2000) throw new Error(`caller too large: ${built.bytes.length} B`);
 built.bytes.copy(elf, 0x1000);
@@ -742,7 +742,7 @@ console.log(`ELF written: ${elfPath} (${elf.length} B) | authorBytes=${built.byt
 // Run inside WSL2 and capture lossless PNG
 const wslElf = "/mnt/c/Users/riyat/Work/ZeroTest/zero-demos/alpine-sunset/alpine-sunset.elf";
 const t0 = performance.now();
-const png = execFileSync("wsl", ["sh", "-c", `chmod +x '${wslElf}' && '${wslElf}'`], { maxBuffer: 4 * 1024 * 1024 });
+const png = execFileSync("wsl", ["sh", "-c", `chmod +x '${wslElf}' && '${wslElf}'`], { maxBuffer: 24 * 1024 * 1024 });
 const ms = (performance.now() - t0).toFixed(1);
 const pngPath = join(OUT, "alpine_sunset.png");
 writeFileSync(pngPath, png);

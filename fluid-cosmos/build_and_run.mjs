@@ -27,8 +27,8 @@ const REPO = "C:/Users/riyat/Work/ZeroTest/zerolang";
 const OUT = "C:/Users/riyat/Work/ZeroTest/zero-demos/fluid-cosmos";
 mkdirSync(OUT, { recursive: true });
 
-const W = 640;
-const H = 360;
+const W = 1920;
+const H = 1080;
 const COUNT = W * H;
 
 // Tiny exact x86-64 + SSE4.1 opcode emitter (pure hand-encoded bytes, zero external assembler/compiler)
@@ -166,14 +166,14 @@ const VA_AGX_RO = 0x405000;
 const VA_SRGB_RO = 0x405100;
 const VA_SCENE = 0x405200;
 const VA_HDR = 0x406000;
-const VA_BLOOM_A = 0x790000;
-const VA_BLOOM_B = 0x7d0000;
-const VA_OUT = 0x810000;
-const VA_RGB8 = 0xba0000;
-const VA_PNG = 0xc50000;
+const VA_BLOOM_A = 0x2400000;
+const VA_BLOOM_B = 0x2600000;
+const VA_OUT = 0x2800000;
+const VA_RGB8 = 0x4800000;
+const VA_PNG = 0x4e00000;
 
-const BW = 160;
-const BH = 90;
+const BW = 480;
+const BH = 270;
 
 const routines = [
   { name: "noise_grad_2d",    va: 0x403000, bytes: loadHex("catalog/shade/noise_grad_2d@0.0.0/x86_64/code.hex") },
@@ -996,7 +996,7 @@ elf.writeUInt16LE(4, 0x38);
 writePhdr(0, 1, 4, 0x0000, 0x400000, 0x1000, 0x1000);
 writePhdr(1, 1, 5, 0x1000, 0x401000, 0x4000, 0x4000);
 writePhdr(2, 1, 4, 0x5000, 0x405000, 0x1000, 0x1000);
-writePhdr(3, 1, 6, 0x6000, 0x406000, 0x0000, 0x920000);
+writePhdr(3, 1, 6, 0x6000, 0x406000, 0x0000, 0x5100000);
 
 if (built.bytes.length > 0x2000) throw new Error(`caller too large: ${built.bytes.length} B`);
 built.bytes.copy(elf, 0x1000);
@@ -1014,7 +1014,7 @@ console.log(`ELF written: ${elfPath} (${elf.length} B) | authorBytes=${built.byt
 
 const wslElf = "/mnt/c/Users/riyat/Work/ZeroTest/zero-demos/fluid-cosmos/fluid-cosmos.elf";
 const t0 = performance.now();
-const png = execFileSync("wsl", ["sh", "-c", `chmod +x '${wslElf}' && '${wslElf}'`], { maxBuffer: 4 * 1024 * 1024 });
+const png = execFileSync("wsl", ["sh", "-c", `chmod +x '${wslElf}' && '${wslElf}'`], { maxBuffer: 24 * 1024 * 1024 });
 const ms = (performance.now() - t0).toFixed(1);
 const pngPath = join(OUT, "fluid_cosmos.png");
 writeFileSync(pngPath, png);
