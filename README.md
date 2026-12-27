@@ -116,6 +116,7 @@ Every ELF64 binary is verified fail-closed by [`verify_demos.mjs`](verify_demos.
 - **#817, #818, #819** → integrated via **#828** (`v0.18.2`, `Co-authored-by: sha-riyat`)
 
 ### Open Pull Requests
+- [**#1204**](https://github.com/vercel-labs/zerolang/pull/1204) — `feat(catalog): add verified SIMD optics and post-processing bundles` (`shade/beer_lambert`, `shade/doppler_beaming`, `shade/blackbody_ramp`, `img/film_grain_hash`)
 - [**#1202**](https://github.com/vercel-labs/zerolang/pull/1202) — `feat(catalog): add verified SIMD SDF, thin-film iridescence, and HDR bloom threshold bundles`
 - [**#1198**](https://github.com/vercel-labs/zerolang/pull/1198) — `feat(catalog): add paired-ISA gfx2d drawing primitives` (10 x86-64/ARM64 bundles)
 - [**#1196**](https://github.com/vercel-labs/zerolang/pull/1196) — `Add paired x86-64 and arm64 gfx2d and ui primitive catalog bundles` (8 bundles)
