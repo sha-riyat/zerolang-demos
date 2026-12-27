@@ -1,0 +1,8 @@
+# Intermediate animation frame sequences and scratch ELF copies
+**/frames/
+**/key_*.png
+**/key.elf
+**/runner.elf
+**/frame_runner.elf
+node_modules/
+.DS_Store

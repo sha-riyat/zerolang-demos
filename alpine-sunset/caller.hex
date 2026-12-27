@@ -1,0 +1,420 @@
+0000: 48 81 ec 00 01 00 00         ; sub rsp, 0x100 (16B-aligned locals frame)
+0007: 49 bc 00 60 40 00 00 00 00 00 ; mov r12, VA_RGBAF
+0011: 49 bf 00 52 40 00 00 00 00 00 ; mov r15, VA_SCENE
+001b: 45 31 ed                     ; xor r13d, r13d (py=0)
+001e: 45 31 f6                     ; xor r14d, r14d (px=0)
+0021: f3 41 0f 2a c6               ; cvtsi2ss xmm0, r14d (px)
+0026: f3 41 0f 10 8f 80 01 00 00   ; undefined
+002f: f3 0f 59 c1                  ; mulss xmm0, xmm1
+0033: f3 41 0f 10 8f 20 01 00 00   ; undefined
+003c: f3 0f 5c c1                  ; subss xmm0, xmm1
+0040: f3 41 0f 10 8f 60 01 00 00   ; undefined
+0049: f3 0f 59 c1                  ; mulss xmm0, xmm1
+004d: f3 41 0f 2a cd               ; cvtsi2ss xmm1, r13d (py)
+0052: f3 41 0f 10 97 90 01 00 00   ; undefined
+005b: f3 0f 59 ca                  ; mulss xmm1, xmm2
+005f: f3 41 0f 10 97 20 01 00 00   ; undefined
+0068: f3 0f 5c d1                  ; subss xmm2, xmm1
+006c: 0f 28 ca                     ; movaps xmm1, xmm2
+006f: f3 41 0f 10 97 70 01 00 00   ; undefined
+0078: f3 0f 59 ca                  ; mulss xmm1, xmm2
+007c: f3 41 0f 10 97 a0 01 00 00   ; undefined
+0085: f3 0f 58 ca                  ; addss xmm1, xmm2
+0089: f3 41 0f 10 97 20 01 00 00   ; undefined
+0092: 0f 57 db                     ; xorps xmm3, xmm3
+0095: 66 0f 3a 21 d8 00            ; ray.x = dx
+009b: 66 0f 3a 21 d9 10            ; ray.y = dy
+00a1: 66 0f 3a 21 da 20            ; ray.z = dz
+00a7: f3 0f 59 c0                  ; mulss xmm0, xmm0
+00ab: f3 0f 59 c9                  ; mulss xmm1, xmm1
+00af: f3 0f 59 d2                  ; mulss xmm2, xmm2
+00b3: f3 0f 58 c1                  ; addss xmm0, xmm1
+00b7: f3 0f 58 c2                  ; addss xmm0, xmm2
+00bb: f3 0f 51 c0                  ; sqrtss xmm0, xmm0
+00bf: f3 41 0f 10 8f 20 01 00 00   ; undefined
+00c8: f3 0f 5e c8                  ; divss xmm1, xmm0
+00cc: 0f c6 c9 00                  ; splat0 xmm1
+00d0: 0f 59 d9                     ; normalize ray
+00d3: 0f 29 9c 24 00 00 00 00      ; save ray
+00db: f3 41 0f 10 87 b0 01 00 00   ; undefined
+00e4: f3 0f 11 84 24 50 00 00 00   ; t = t_start
+00ed: f3 0f 11 84 24 54 00 00 00   ; t_prev = t_start
+00f6: bb 38 00 00 00               ; mov ebx, 56 (max march steps)
+00fb: 0f 28 84 24 00 00 00 00      ; undefined
+0103: f3 0f 10 8c 24 50 00 00 00   ; undefined
+010c: 0f c6 c9 00                  ; splat0 xmm1
+0110: 0f 59 c1                     ; mulps xmm0, xmm1
+0113: 41 0f 28 8f 30 00 00 00      ; undefined
+011b: 0f 58 c1                     ; addps xmm0, xmm1
+011e: 0f 29 84 24 10 00 00 00      ; save p
+0126: 0f 28 c8                     ; movaps xmm1, xmm0
+0129: 0f c6 c9 55                  ; xmm1 = py
+012d: f3 41 0f 10 97 10 01 00 00   ; undefined
+0136: 0f 2f ca                     ; comiss xmm1, xmm2
+0139: 0f 86 b7 00 00 00            ; jbe hit_water
+013f: 0f 28 c0                     ; movaps xmm0, xmm0
+0142: 0f 28 8c 24 10 00 00 00      ; undefined
+014a: 0f c6 c9 aa                  ; xmm1 = pz
+014e: e8 d0 06 00 00               ; call eval_terrain
+0153: 0f 28 8c 24 10 00 00 00      ; undefined
+015b: 0f c6 c9 55                  ; xmm1 = py
+015f: f3 0f 10 94 24 68 00 00 00   ; xmm2 = H
+0168: 0f 2f ca                     ; comiss xmm1, xmm2
+016b: 0f 86 cc 02 00 00            ; jbe hit_terrain
+0171: f3 0f 10 84 24 50 00 00 00   ; undefined
+017a: f3 0f 11 84 24 54 00 00 00   ; undefined
+0183: f3 41 0f 10 8f d0 01 00 00   ; undefined
+018c: f3 0f 59 c8                  ; mulss xmm1, xmm0
+0190: f3 41 0f 10 97 c0 01 00 00   ; undefined
+0199: f3 0f 58 ca                  ; addss xmm1, xmm2
+019d: f3 0f 58 c1                  ; addss xmm0, xmm1
+01a1: f3 0f 11 84 24 50 00 00 00   ; undefined
+01aa: f3 41 0f 10 8f e0 01 00 00   ; undefined
+01b3: 0f 2f c1                     ; comiss xmm0, xmm1
+01b6: 0f 83 08 00 00 00            ; jae miss_sky
+01bc: ff cb                        ; dec ebx
+01be: 0f 85 37 ff ff ff            ; jne march_loop
+01c4: 0f 28 84 24 00 00 00 00      ; undefined
+01cc: 41 0f 28 8f 00 00 00 00      ; undefined
+01d4: 41 0f 28 97 10 00 00 00      ; undefined
+01dc: e8 1f 1e 00 00               ; call sky_atmosphere (sky dome)
+01e1: f3 41 0f 10 8f 30 03 00 00   ; undefined
+01ea: 0f c6 c9 00                  ; splat0 xmm1
+01ee: 0f 59 c1                     ; mulps xmm0, xmm1
+01f1: e9 71 05 00 00               ; jmp store_pixel
+01f6: f3 41 0f 10 87 34 00 00 00   ; cam_y
+01ff: 0f 28 8c 24 00 00 00 00      ; undefined
+0207: 0f c6 c9 55                  ; ray.y
+020b: f3 41 0f 10 97 00 01 00 00   ; undefined
+0214: 0f 57 ca                     ; -ray.y
+0217: f3 41 0f 10 97 e0 02 00 00   ; undefined
+0220: f3 0f 5f ca                  ; maxss xmm1, xmm2
+0224: f3 0f 5e c1                  ; divss xmm0, xmm1
+0228: f3 0f 11 84 24 58 00 00 00   ; save t_water
+0231: 0f 28 8c 24 00 00 00 00      ; undefined
+0239: 0f c6 c0 00                  ; splat0 xmm0
+023d: 0f 59 c8                     ; mulps xmm1, xmm0
+0240: 41 0f 28 97 30 00 00 00      ; undefined
+0248: 0f 58 ca                     ; addps xmm1, xmm2
+024b: 0f 29 8c 24 10 00 00 00      ; save wp
+0253: 0f 28 c1                     ; movaps xmm0, xmm1
+0256: 0f c6 c9 aa                  ; wz
+025a: f3 41 0f 10 97 c0 02 00 00   ; undefined
+0263: f3 0f 59 c2                  ; mulss xmm0, xmm2
+0267: f3 0f 59 ca                  ; mulss xmm1, xmm2
+026b: 41 0f 28 9f 70 00 00 00      ; undefined
+0273: 66 0f 3a 21 d8 00            ; p.x
+0279: 66 0f 3a 21 d9 10            ; p.y=wz
+027f: 0f 28 c3                     ; movaps xmm0, xmm3
+0282: 41 0f 28 8f 60 00 00 00      ; undefined
+028a: bf 02 00 00 00               ; mov edi, 2 octaves
+028f: be 63 00 00 00               ; mov esi, 99 seed
+0294: e8 67 22 00 00               ; call fbm_ridged_2d (water ripples)
+0299: 0f 28 c8                     ; movaps xmm1, xmm0
+029c: 0f c6 c9 55                  ; dhdx
+02a0: 0f 28 d0                     ; movaps xmm2, xmm0
+02a3: 0f c6 d2 aa                  ; dhdz
+02a7: f3 41 0f 10 9f d0 02 00 00   ; undefined
+02b0: f3 41 0f 10 a7 00 01 00 00   ; undefined
+02b9: 0f 57 dc                     ; -amp
+02bc: f3 0f 59 cb                  ; mulss xmm1, xmm3
+02c0: f3 0f 59 d3                  ; mulss xmm2, xmm3
+02c4: 0f 57 c0                     ; xorps xmm0, xmm0
+02c7: 66 0f 3a 21 c1 00            ; nw.x
+02cd: f3 41 0f 10 af 20 01 00 00   ; undefined
+02d6: 66 0f 3a 21 c5 10            ; nw.y = 1.0
+02dc: 66 0f 3a 21 c2 20            ; nw.z
+02e2: 0f 28 c8                     ; movaps xmm1, xmm0
+02e5: 0f 59 c9                     ; mulps xmm1, xmm1
+02e8: 0f 28 d1                     ; movaps xmm2, xmm1
+02eb: 0f c6 d2 55                  ; shufps xmm2, xmm2, 0x55
+02ef: f3 0f 58 ca                  ; addss xmm1, xmm2
+02f3: 0f 28 d1                     ; movaps xmm2, xmm1
+02f6: 0f c6 d2 aa                  ; shufps xmm2, xmm2, 0xaa
+02fa: f3 0f 58 ca                  ; addss xmm1, xmm2
+02fe: f3 0f 51 c9                  ; sqrtss xmm1, xmm1
+0302: f3 41 0f 10 97 20 01 00 00   ; undefined
+030b: f3 0f 5e d1                  ; divss xmm2, xmm1
+030f: 0f c6 d2 00                  ; splat0 xmm2
+0313: 0f 59 c2                     ; mulps xmm0, xmm2
+0316: 0f 29 84 24 80 00 00 00      ; save water normal Nw
+031e: 0f 28 8c 24 00 00 00 00      ; undefined
+0326: 0f 28 d1                     ; movaps xmm2, xmm1
+0329: 0f 59 d0                     ; mulps xmm2, xmm0
+032c: 0f 28 da                     ; movaps xmm3, xmm2
+032f: 0f c6 db 55                  ; shufps xmm3, xmm3, 0x55
+0333: f3 0f 58 d3                  ; addss xmm2, xmm3
+0337: 0f 28 da                     ; movaps xmm3, xmm2
+033a: 0f c6 db aa                  ; shufps xmm3, xmm3, 0xaa
+033e: f3 0f 58 d3                  ; addss xmm2, xmm3
+0342: f3 41 0f 10 9f 30 01 00 00   ; undefined
+034b: f3 0f 59 d3                  ; mulss xmm2, xmm3
+034f: 0f c6 d2 00                  ; splat0 xmm2
+0353: 0f 59 c2                     ; mulps xmm0, xmm2
+0356: 0f 5c c8                     ; subps xmm1, xmm0
+0359: 0f 28 d1                     ; movaps xmm2, xmm1
+035c: 0f c6 d2 55                  ; shufps xmm2, xmm2, 0x55
+0360: f3 41 0f 10 9f e0 02 00 00   ; undefined
+0369: f3 0f 5f d3                  ; maxss xmm2, xmm3
+036d: 66 0f 3a 21 ca 10            ; clamp refl.y
+0373: 0f 29 8c 24 70 00 00 00      ; save refl
+037b: 0f 28 c1                     ; movaps xmm0, xmm1
+037e: 41 0f 28 8f 00 00 00 00      ; undefined
+0386: 41 0f 28 97 10 00 00 00      ; undefined
+038e: e8 6d 1c 00 00               ; call sky_atmosphere (lake reflection)
+0393: 0f 29 84 24 90 00 00 00      ; save sky_ref
+039b: 0f 28 84 24 80 00 00 00      ; undefined
+03a3: 0f 28 8c 24 00 00 00 00      ; undefined
+03ab: 41 0f 28 97 00 01 00 00      ; undefined
+03b3: 0f 57 ca                     ; -ray
+03b6: 0f 59 c1                     ; mulps xmm0, xmm1
+03b9: 0f 28 d0                     ; movaps xmm2, xmm0
+03bc: 0f c6 d2 55                  ; shufps xmm2, xmm2, 0x55
+03c0: f3 0f 58 c2                  ; addss xmm0, xmm2
+03c4: 0f 28 d0                     ; movaps xmm2, xmm0
+03c7: 0f c6 d2 aa                  ; shufps xmm2, xmm2, 0xaa
+03cb: f3 0f 58 c2                  ; addss xmm0, xmm2
+03cf: f3 41 0f 10 97 10 01 00 00   ; undefined
+03d8: f3 0f 5f c2                  ; maxss xmm0, xmm2
+03dc: 0f 28 c8                     ; xmm1 = cos_theta
+03df: 41 0f 28 87 80 00 00 00      ; xmm0 = F0
+03e7: e8 14 26 00 00               ; call fresnel_schlick
+03ec: 0f 28 c8                     ; movaps xmm1, xmm0
+03ef: 0f c6 c9 00                  ; splat0 xmm1
+03f3: 41 0f 28 97 20 01 00 00      ; undefined
+03fb: 0f 5c d1                     ; subps xmm2, xmm1
+03fe: 41 0f 28 9f e0 00 00 00      ; undefined
+0406: 0f 59 da                     ; mulps xmm3, xmm2
+0409: 0f 28 a4 24 90 00 00 00      ; undefined
+0411: 0f 59 e1                     ; mulps xmm4, xmm1
+0414: f3 41 0f 10 af 00 03 00 00   ; undefined
+041d: 0f c6 ed 00                  ; splat0 xmm5
+0421: 0f 59 e5                     ; mulps xmm4, xmm5
+0424: 0f 58 dc                     ; addps xmm3, xmm4
+0427: 0f 29 9c 24 40 00 00 00      ; save lake color
+042f: f3 0f 10 84 24 58 00 00 00   ; undefined
+0438: e9 e5 02 00 00               ; jmp apply_fog
+043d: bb 04 00 00 00               ; mov ebx, 4 refinement steps
+0442: f3 0f 10 84 24 54 00 00 00   ; undefined
+044b: f3 0f 10 8c 24 50 00 00 00   ; undefined
+0454: f3 0f 58 c1                  ; addss xmm0, xmm1
+0458: f3 41 0f 10 97 40 01 00 00   ; undefined
+0461: f3 0f 59 c2                  ; mulss xmm0, xmm2
+0465: f3 0f 11 84 24 58 00 00 00   ; save t_mid
+046e: 0f 28 8c 24 00 00 00 00      ; undefined
+0476: 0f c6 c0 00                  ; splat0 xmm0
+047a: 0f 59 c8                     ; mulps xmm1, xmm0
+047d: 41 0f 28 97 30 00 00 00      ; undefined
+0485: 0f 58 ca                     ; addps xmm1, xmm2
+0488: 0f 29 8c 24 10 00 00 00      ; undefined
+0490: 0f 28 c1                     ; movaps xmm0, xmm1
+0493: 0f c6 c9 aa                  ; shufps xmm1, xmm1, 0xaa
+0497: e8 87 03 00 00               ; call eval_terrain (refine)
+049c: 0f 28 8c 24 10 00 00 00      ; undefined
+04a4: 0f c6 c9 55                  ; shufps xmm1, xmm1, 0x55
+04a8: f3 0f 10 94 24 68 00 00 00   ; undefined
+04b1: 0f 2f ca                     ; comiss xmm1, xmm2
+04b4: 0f 86 17 00 00 00            ; jbe ref_hit
+04ba: f3 0f 10 84 24 58 00 00 00   ; undefined
+04c3: f3 0f 11 84 24 54 00 00 00   ; undefined
+04cc: e9 12 00 00 00               ; jmp ref_next
+04d1: f3 0f 10 84 24 58 00 00 00   ; undefined
+04da: f3 0f 11 84 24 50 00 00 00   ; undefined
+04e3: ff cb                        ; dec ebx
+04e5: 0f 85 57 ff ff ff            ; jne refine_loop
+04eb: 0f 28 84 24 20 00 00 00      ; undefined
+04f3: 0f 28 c8                     ; movaps xmm1, xmm0
+04f6: 0f c6 c9 55                  ; dhdx
+04fa: 0f 28 d0                     ; movaps xmm2, xmm0
+04fd: 0f c6 d2 aa                  ; dhdz
+0501: f3 0f 10 9c 24 5c 00 00 00   ; undefined
+050a: f3 41 0f 10 a7 10 02 00 00   ; undefined
+0513: f3 0f 59 dc                  ; mulss xmm3, xmm4
+0517: f3 41 0f 10 a7 00 02 00 00   ; undefined
+0520: f3 0f 59 dc                  ; mulss xmm3, xmm4
+0524: f3 41 0f 10 a7 80 02 00 00   ; undefined
+052d: f3 0f 59 dc                  ; mulss xmm3, xmm4
+0531: f3 41 0f 10 a7 00 01 00 00   ; undefined
+053a: 0f 57 dc                     ; -scale
+053d: f3 0f 59 cb                  ; mulss xmm1, xmm3
+0541: f3 0f 59 d3                  ; mulss xmm2, xmm3
+0545: 0f 57 c0                     ; xorps xmm0, xmm0
+0548: 66 0f 3a 21 c1 00            ; n.x
+054e: f3 41 0f 10 af 20 01 00 00   ; undefined
+0557: 66 0f 3a 21 c5 10            ; n.y = 1.0
+055d: 66 0f 3a 21 c2 20            ; n.z
+0563: 0f 28 c8                     ; movaps xmm1, xmm0
+0566: 0f 59 c9                     ; mulps xmm1, xmm1
+0569: 0f 28 d1                     ; movaps xmm2, xmm1
+056c: 0f c6 d2 55                  ; shufps xmm2, xmm2, 0x55
+0570: f3 0f 58 ca                  ; addss xmm1, xmm2
+0574: 0f 28 d1                     ; movaps xmm2, xmm1
+0577: 0f c6 d2 aa                  ; shufps xmm2, xmm2, 0xaa
+057b: f3 0f 58 ca                  ; addss xmm1, xmm2
+057f: f3 0f 51 c9                  ; sqrtss xmm1, xmm1
+0583: f3 41 0f 10 97 20 01 00 00   ; undefined
+058c: f3 0f 5e d1                  ; divss xmm2, xmm1
+0590: 0f c6 d2 00                  ; splat0 xmm2
+0594: 0f 59 c2                     ; mulps xmm0, xmm2
+0597: 0f 29 84 24 30 00 00 00      ; save surface normal N
+059f: f3 0f 10 8c 24 68 00 00 00   ; undefined
+05a8: 41 0f 28 97 b0 00 00 00      ; undefined
+05b0: f3 41 0f 10 9f 40 01 00 00   ; undefined
+05b9: f3 0f 5c d9                  ; subss xmm3, xmm1
+05bd: f3 41 0f 10 a7 30 01 00 00   ; undefined
+05c6: f3 0f 59 dc                  ; mulss xmm3, xmm4
+05ca: f3 41 0f 10 a7 10 01 00 00   ; undefined
+05d3: f3 0f 5f dc                  ; maxss xmm3, xmm4
+05d7: f3 41 0f 10 a7 20 01 00 00   ; undefined
+05e0: f3 0f 5d dc                  ; minss xmm3, xmm4
+05e4: 0f c6 db 00                  ; splat0 xmm3
+05e8: 41 0f 28 a7 d0 00 00 00      ; undefined
+05f0: 0f 5c e2                     ; subps xmm4, xmm2
+05f3: 0f 59 e3                     ; mulps xmm4, xmm3
+05f6: 0f 58 d4                     ; addps xmm2, xmm4
+05f9: f3 41 0f 10 9f 90 02 00 00   ; undefined
+0602: 0f 28 e1                     ; movaps xmm4, xmm1
+0605: f3 0f 5c e3                  ; subss xmm4, xmm3
+0609: f3 41 0f 10 af a0 02 00 00   ; undefined
+0612: f3 0f 59 e5                  ; mulss xmm4, xmm5
+0616: f3 41 0f 10 af 10 01 00 00   ; undefined
+061f: f3 0f 5f e5                  ; maxss xmm4, xmm5
+0623: f3 41 0f 10 af 20 01 00 00   ; undefined
+062c: f3 0f 5d e5                  ; minss xmm4, xmm5
+0630: 0f 28 ac 24 30 00 00 00      ; undefined
+0638: 0f c6 ed 55                  ; N.y
+063c: f3 41 0f 10 b7 b0 02 00 00   ; undefined
+0645: f3 0f 5c ee                  ; subss xmm5, xmm6
+0649: f3 41 0f 10 b7 20 03 00 00   ; undefined
+0652: f3 0f 59 ee                  ; mulss xmm5, xmm6
+0656: f3 41 0f 10 b7 10 01 00 00   ; undefined
+065f: f3 0f 5f ee                  ; maxss xmm5, xmm6
+0663: f3 41 0f 10 b7 20 01 00 00   ; undefined
+066c: f3 0f 5d ee                  ; minss xmm5, xmm6
+0670: f3 0f 59 e5                  ; mulss xmm4, xmm5
+0674: 0f c6 e4 00                  ; splat0 xmm4
+0678: 41 0f 28 af c0 00 00 00      ; undefined
+0680: 0f 5c ea                     ; subps xmm5, xmm2
+0683: 0f 59 ec                     ; mulps xmm5, xmm4
+0686: 0f 58 d5                     ; addps xmm2, xmm5
+0689: 0f 28 84 24 30 00 00 00      ; undefined
+0691: 41 0f 28 8f 00 00 00 00      ; undefined
+0699: 0f 59 c8                     ; mulps xmm1, xmm0
+069c: 0f 28 d9                     ; movaps xmm3, xmm1
+069f: 0f c6 db 55                  ; shufps xmm3, xmm3, 0x55
+06a3: f3 0f 58 cb                  ; addss xmm1, xmm3
+06a7: 0f 28 d9                     ; movaps xmm3, xmm1
+06aa: 0f c6 db aa                  ; shufps xmm3, xmm3, 0xaa
+06ae: f3 0f 58 cb                  ; addss xmm1, xmm3
+06b2: f3 41 0f 10 9f 10 01 00 00   ; undefined
+06bb: f3 0f 5f cb                  ; maxss xmm1, xmm3
+06bf: 0f c6 c9 00                  ; splat0 xmm1
+06c3: 41 0f 28 9f 90 00 00 00      ; undefined
+06cb: 0f 59 d9                     ; mulps xmm3, xmm1
+06ce: 0f 28 e0                     ; movaps xmm4, xmm0
+06d1: 0f c6 e4 55                  ; shufps xmm4, xmm4, 0x55
+06d5: f3 41 0f 10 af 10 01 00 00   ; undefined
+06de: f3 0f 5f e5                  ; maxss xmm4, xmm5
+06e2: f3 41 0f 10 af 50 03 00 00   ; undefined
+06eb: f3 0f 59 e5                  ; mulss xmm4, xmm5
+06ef: f3 41 0f 10 af 40 03 00 00   ; undefined
+06f8: f3 0f 58 e5                  ; addss xmm4, xmm5
+06fc: 0f c6 e4 00                  ; splat0 xmm4
+0700: 41 0f 28 af a0 00 00 00      ; undefined
+0708: 0f 59 ec                     ; mulps xmm5, xmm4
+070b: 0f 58 dd                     ; addps xmm3, xmm5
+070e: 0f 59 d3                     ; mulps xmm2, xmm3
+0711: 0f 29 94 24 40 00 00 00      ; save terrain color
+0719: f3 0f 10 84 24 50 00 00 00   ; undefined
+0722: f3 41 0f 10 8f f0 01 00 00   ; undefined
+072b: f3 0f 59 c1                  ; mulss xmm0, xmm1
+072f: 41 0f 28 97 20 00 00 00      ; undefined
+0737: 66 0f 3a 21 d0 00            ; atm_fog.x = dist_m
+073d: 0f 28 84 24 00 00 00 00      ; undefined
+0745: 41 0f 28 8f 00 00 00 00      ; undefined
+074d: e8 ae 18 00 00               ; call sky_atmosphere (aerial perspective)
+0752: 0f 28 c8                     ; movaps xmm1, xmm0
+0755: 0f c6 c9 ff                  ; splat transmittance
+0759: 0f 28 94 24 40 00 00 00      ; undefined
+0761: 0f 59 d1                     ; mulps xmm2, xmm1
+0764: 0f 58 c2                     ; addps xmm0, xmm2
+0767: f3 41 0f 10 8f 50 01 00 00   ; undefined
+0770: 0f c6 c9 00                  ; splat0 xmm1
+0774: 0f 59 c1                     ; mulps xmm0, xmm1
+0777: 41 0f 28 8f 10 01 00 00      ; undefined
+077f: 0f 5f c1                     ; clamp >= 0
+0782: 48 bf 00 50 40 00 00 00 00 00 ; mov rdi, VA_ACES_RO
+078c: e8 ef 22 00 00               ; call img/tonemap_aces
+0791: 41 0f 29 04 24               ; movaps [r12], xmm0 (store RGBA32F)
+0796: 49 83 c4 10                  ; add r12, 16
+079a: 41 ff c6                     ; inc r14d (px++)
+079d: 41 81 fe 80 02 00 00         ; cmp r14d, W
+07a4: 0f 82 77 f8 ff ff            ; jb loop_x
+07aa: 41 ff c5                     ; inc r13d (py++)
+07ad: 41 81 fd 68 01 00 00         ; cmp r13d, H
+07b4: 0f 82 64 f8 ff ff            ; jb loop_y
+07ba: 48 bf 00 60 40 00 00 00 00 00 ; mov rdi, VA_RGBAF
+07c4: 48 be 00 00 79 00 00 00 00 00 ; mov rsi, VA_RGB8
+07ce: ba 00 84 03 00               ; mov edx, COUNT
+07d3: 48 b9 00 51 40 00 00 00 00 00 ; mov rcx, VA_SRGB_RO
+07dd: e8 de 24 00 00               ; call img/linear_to_srgb
+07e2: 48 bf 00 00 79 00 00 00 00 00 ; mov rdi, VA_RGB8
+07ec: be 80 02 00 00               ; mov esi, W
+07f1: ba 68 01 00 00               ; mov edx, H
+07f6: 48 b9 00 00 84 00 00 00 00 00 ; mov rcx, VA_PNG
+0800: e8 fb 25 00 00               ; call img/write_png_stored
+0805: 48 89 c2                     ; mov rdx, rax (png_bytes)
+0808: bf 01 00 00 00               ; mov edi, 1 (stdout)
+080d: 48 be 00 00 84 00 00 00 00 00 ; mov rsi, VA_PNG
+0817: e8 24 28 00 00               ; call sys/write_all
+081c: 31 ff                        ; xor edi, edi
+081e: e8 5d 28 00 00               ; call sys/exit
+0823: 48 83 ec 18                  ; sub rsp, 24 (align to 16B)
+0827: f3 0f 11 84 24 00 00 00 00   ; save x
+0830: f3 0f 11 8c 24 04 00 00 00   ; save z
+0839: 41 0f 28 97 f0 00 00 00      ; undefined
+0841: 0f 54 c2                     ; |x|
+0844: f3 41 0f 10 97 30 02 00 00   ; undefined
+084d: f3 0f 5c c2                  ; subss xmm0, xmm2
+0851: f3 41 0f 10 97 40 02 00 00   ; undefined
+085a: f3 0f 59 c2                  ; mulss xmm0, xmm2
+085e: f3 41 0f 10 97 10 01 00 00   ; undefined
+0867: f3 0f 5f c2                  ; maxss xmm0, xmm2
+086b: f3 41 0f 10 97 50 02 00 00   ; undefined
+0874: f3 0f 5d c2                  ; minss xmm0, xmm2
+0878: f3 0f 10 8c 24 04 00 00 00   ; undefined
+0881: f3 41 0f 10 97 60 02 00 00   ; undefined
+088a: f3 0f 59 ca                  ; mulss xmm1, xmm2
+088e: f3 41 0f 10 97 70 02 00 00   ; undefined
+0897: f3 0f 58 ca                  ; addss xmm1, xmm2
+089b: f3 41 0f 10 97 10 01 00 00   ; undefined
+08a4: f3 0f 5f ca                  ; maxss xmm1, xmm2
+08a8: f3 41 0f 10 97 20 01 00 00   ; undefined
+08b1: f3 0f 5d ca                  ; minss xmm1, xmm2
+08b5: f3 0f 59 c1                  ; mulss xmm0, xmm1
+08b9: f3 0f 11 84 24 7c 00 00 00   ; save mask
+08c2: f3 0f 10 84 24 00 00 00 00   ; undefined
+08cb: f3 0f 10 8c 24 04 00 00 00   ; undefined
+08d4: f3 41 0f 10 97 00 02 00 00   ; undefined
+08dd: f3 0f 59 c2                  ; mulss xmm0, xmm2
+08e1: f3 0f 59 ca                  ; mulss xmm1, xmm2
+08e5: 41 0f 28 9f 50 00 00 00      ; undefined
+08ed: 66 0f 3a 21 d8 00            ; insertps xmm3, xmm0, 0x0
+08f3: 66 0f 3a 21 d9 10            ; insertps xmm3, xmm1, 0x10
+08f9: 0f 28 c3                     ; movaps xmm0, xmm3
+08fc: 41 0f 28 8f 40 00 00 00      ; undefined
+0904: bf 06 00 00 00               ; mov edi, 6 octaves
+0909: be 2a 00 00 00               ; mov esi, 42 seed
+090e: e8 ed 1b 00 00               ; call shade/fbm_ridged_2d
+0913: 0f 29 84 24 40 00 00 00      ; save fbm_out
+091b: f3 41 0f 10 8f 10 01 00 00   ; undefined
+0924: f3 0f 5f c1                  ; maxss xmm0, xmm1
+0928: f3 0f 10 8c 24 7c 00 00 00   ; undefined
+0931: f3 0f 59 c1                  ; mulss xmm0, xmm1
+0935: f3 41 0f 10 8f 10 02 00 00   ; undefined
+093e: f3 0f 59 c1                  ; mulss xmm0, xmm1
+0942: f3 41 0f 10 8f 20 02 00 00   ; undefined
+094b: f3 0f 58 c1                  ; addss xmm0, xmm1
+094f: f3 0f 11 84 24 88 00 00 00   ; save height
+0958: 48 83 c4 18                  ; add rsp, 24
+095c: c3                           ; ret
