@@ -6,6 +6,18 @@ Full HD (`1920×1080`) procedural graphics demos and seamless animations built a
 
 ---
 
+## Real-Time WebAssembly + WebGPU — `black-hole-kerr-wasm`
+
+[![black-hole-kerr-wasm live WebGPU render](black-hole-kerr-wasm/preview.png)](black-hole-kerr-wasm/)
+
+Interactive **Schwarzschild/Kerr-inspired black hole** driven by a **`1,356`-byte hand-authored `wasm32-browser` `v128` SIMD** module ([`black-hole-kerr-wasm/black_hole.wasm`](black-hole-kerr-wasm/black_hole.wasm), zero imports, 16-page / `1 MiB` linear memory) paired with a WebGPU geodesic raymarcher ([`black-hole-kerr-wasm/black_hole.wgsl`](black-hole-kerr-wasm/black_hole.wgsl)).
+
+- **Verified by `zero`**: `validate-wasm --require-padded` ✅, `verify-wasm-leaf` (`7/7` functions, `3/3` bounded loops, `552` instructions, `0` disagreements) ✅
+- **Seamless 10-second loop**: `0` differing bytes (`t = 0 ms` vs `t = 10,000 ms`) across `uniforms`, `tDisk` (`256×256` RGBA8 LUT), and `24` orbiting Keplerian plasma embers
+- **Simulation cost**: **`0.0036 ms/frame`** in V8 (`15.99 ms` cold LUT bake) · Controls: **`1`** Orbit, **`2`** Grazing, **`3`** Polar, **`Space`** Pause · [README](black-hole-kerr-wasm/README.md)
+
+---
+
 ## Featured Animation — Rotating Schwarzschild/Kerr-style Black Hole
 
 [![Rotating Black Hole — Keplerian Differential Spin & Orbiting Plasma Embers](black-hole-kerr/black_hole_kerr.gif)](black-hole-kerr/black_hole_kerr_loop.mp4)
@@ -116,6 +128,9 @@ Every ELF64 binary is verified fail-closed by [`verify_demos.mjs`](verify_demos.
 - **#817, #818, #819** → integrated via **#828** (`v0.18.2`, `Co-authored-by: sha-riyat`)
 
 ### Open Pull Requests
+- [**#1400**](https://github.com/vercel-labs/zerolang/pull/1400) — `feat(catalog): add hand-authored gfx2d-wasm, shade-wasm, and img-wasm bundles` (6 verified Wasm32 routines, including `v128` SIMD `bloom_thresh_vec4`, 27 cases)
+- [**#1399**](https://github.com/vercel-labs/zerolang/pull/1399) — `feat(wasm): forward simd, memory64, threads, and feature flags in evaluateWasmLifecycleGate`
+- [**#1398**](https://github.com/vercel-labs/zerolang/pull/1398) — `fix(wasm): provision imported linear memory in zero profile --wasm`
 - [**#1204**](https://github.com/vercel-labs/zerolang/pull/1204) — `feat(catalog): add verified SIMD optics and post-processing bundles` (`shade/beer_lambert`, `shade/doppler_beaming`, `shade/blackbody_ramp`, `img/film_grain_hash`)
 - [**#1202**](https://github.com/vercel-labs/zerolang/pull/1202) — `feat(catalog): add verified SIMD SDF, thin-film iridescence, and HDR bloom threshold bundles`
 - [**#1198**](https://github.com/vercel-labs/zerolang/pull/1198) — `feat(catalog): add paired-ISA gfx2d drawing primitives` (10 x86-64/ARM64 bundles)

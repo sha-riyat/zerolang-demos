@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>black-hole-kerr-wasm — Hand-authored SIMD WebAssembly + WebGPU</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    background: #000;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    user-select: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #hud {
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 24px);
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(6, 6, 10, 0.56);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 196, 130, 0.2);
+    color: rgba(255, 240, 224, 0.92);
+    font-size: 11px;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: opacity 0.4s ease;
+  }
+  #hud.expanded {
+    border-radius: 10px;
+    padding: 8px 12px;
+    white-space: normal;
+  }
+  #controls {
+    position: fixed;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    display: flex;
+    gap: 6px;
+  }
+  .btn {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(6, 6, 10, 0.56);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 196, 130, 0.22);
+    color: rgba(255, 236, 214, 0.9);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .btn.active {
+    background: rgba(255, 168, 76, 0.24);
+    border-color: rgba(255, 188, 106, 0.65);
+    color: #fff;
+  }
+  #fallback {
+    display: none;
+    position: fixed;
+    inset: 0;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(circle at 50% 45%, #2b1408, #050508 68%);
+    color: #f6ebe0;
+  }
+  #fallback.visible { display: grid; }
+  #fallback .card {
+    max-width: 480px;
+    padding: 22px 24px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 186, 120, 0.24);
+    background: rgba(12, 10, 14, 0.88);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  #fallback h1 { margin: 0 0 10px; font-size: 16px; color: #fff; }
+  #fallback p { margin: 0 0 10px; color: rgba(244, 228, 212, 0.88); }
+  #fallback p:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+<div id="hud" role="button" tabindex="0" aria-label="Toggle telemetry">loading black_hole.wasm…</div>
+<div id="controls">
+  <button class="btn active" data-cam="0" title="Default 11.2° tilted orbit (1)">1 · Orbit</button>
+  <button class="btn" data-cam="1" title="Close grazing view (2)">2 · Grazing</button>
+  <button class="btn" data-cam="2" title="High overview (3)">3 · Polar</button>
+  <button class="btn" id="pauseBtn" title="Pause / Resume (Space)">Pause</button>
+</div>
+<div id="fallback" role="status" aria-live="polite">
+  <div class="card">
+    <h1 id="fallback-title">WebGPU is required</h1>
+    <p id="fallback-reason">This browser or context does not expose WebGPU.</p>
+    <p id="fallback-hint">Open this page over HTTPS or localhost in Chrome, Edge, or Safari with WebGPU enabled.</p>
+  </div>
+</div>
+<script type="module">
+const LOOP_MS = 10000;
+const DPR_CAP = 2;
+const params = new URLSearchParams(location.search);
+const hideHud = params.get("hud") === "0";
+const forcedSize = Number(params.get("size") || "0");
+const forcedW = Number(params.get("w") || "0");
+const forcedH = Number(params.get("h") || "0");
+const drsEnabled = params.get("drs") !== "0" && forcedSize < 64 && forcedW < 64 && forcedH < 64;
+let flags = Number(params.get("flags") || "0") | 0;
+let paused = false;
+let drsScale = 1.0;
+
+const canvas = document.getElementById("c");
+const hud = document.getElementById("hud");
+const fallbackEl = document.getElementById("fallback");
+const fallbackTitleEl = document.getElementById("fallback-title");
+const fallbackReasonEl = document.getElementById("fallback-reason");
+const pauseBtn = document.getElementById("pauseBtn");
+const camBtns = Array.from(document.querySelectorAll("[data-cam]"));
+if (hideHud) hud.style.display = "none";
+
+function syncButtons() {
+  camBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.cam) === flags));
+  pauseBtn.textContent = paused ? "Resume" : "Pause";
+  pauseBtn.classList.toggle("active", paused);
+}
+camBtns.forEach((b) => b.addEventListener("click", () => { flags = Number(b.dataset.cam); syncButtons(); }));
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+hud.addEventListener("click", () => hud.classList.toggle("expanded"));
+window.addEventListener("keydown", (e) => {
+  if (e.key === "1") { flags = 0; syncButtons(); }
+  else if (e.key === "2") { flags = 1; syncButtons(); }
+  else if (e.key === "3") { flags = 2; syncButtons(); }
+  else if (e.code === "Space") { e.preventDefault(); paused = !paused; syncButtons(); }
+});
+
+function showFallback(reason, title = "WebGPU is required") {
+  canvas.style.display = "none";
+  hud.style.display = "none";
+  document.getElementById("controls").style.display = "none";
+  fallbackTitleEl.textContent = title;
+  fallbackReasonEl.textContent = reason;
+  fallbackEl.classList.add("visible");
+  window.__blackHole = { ready: false, fallback: true, reason };
+}
+
+async function main() {
+  if (!navigator.gpu) {
+    showFallback("navigator.gpu is unavailable in this browser or context.");
+    return;
+  }
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+  if (!adapter) {
+    showFallback("Could not acquire a WebGPU graphics adapter.");
+    return;
+  }
+  const device = await adapter.requestDevice();
+  const ctx = canvas.getContext("webgpu");
+  if (!ctx) {
+    showFallback("Could not create a WebGPU canvas context.");
+    return;
+  }
+  const format = navigator.gpu.getPreferredCanvasFormat();
+  ctx.configure({ device, format, alphaMode: "opaque" });
+
+  let wasmBytes, wgsl;
+  try {
+    const [wr, sr] = await Promise.all([fetch("./black_hole.wasm"), fetch("./black_hole.wgsl")]);
+    if (!wr.ok || !sr.ok) throw new Error(`HTTP ${wr.status}/${sr.status}`);
+    wasmBytes = new Uint8Array(await wr.arrayBuffer());
+    wgsl = await sr.text();
+  } catch (err) {
+    showFallback(`Failed to load black_hole.wasm / black_hole.wgsl: ${err.message}`, "Asset load failed");
+    return;
+  }
+
+  const wasmInst = (await WebAssembly.instantiate(wasmBytes, {})).instance;
+  const { memory, buffer_table_ptr, step_frame } = wasmInst.exports;
+  const memBytes = new Uint8Array(memory.buffer);
+  const memDv = new DataView(memory.buffer);
+
+  // Initialize LUT and read buffer table directly from verified Wasm linear memory
+  step_frame(1280, 720, 0, flags);
+  const bt = buffer_table_ptr();
+  const uOff = memDv.getUint32(bt + 0, true), uLen = memDv.getUint32(bt + 4, true);
+  const dOff = memDv.getUint32(bt + 8, true), dLen = memDv.getUint32(bt + 12, true);
+  const eOff = memDv.getUint32(bt + 16, true), eLen = memDv.getUint32(bt + 20, true);
+
+  const uniformBuf = device.createBuffer({ size: uLen, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const emberBuf = device.createBuffer({ size: eLen, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  const diskTex = device.createTexture({
+    size: [256, 256, 1],
+    format: "rgba8unorm",
+    usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
+  });
+  device.queue.writeTexture(
+    { texture: diskTex },
+    memBytes.subarray(dOff, dOff + dLen),
+    { bytesPerRow: 256 * 4, rowsPerImage: 256 },
+    [256, 256, 1],
+  );
+  const sampler = device.createSampler({
+    addressModeU: "repeat",
+    addressModeV: "repeat",
+    magFilter: "linear",
+    minFilter: "linear",
+  });
+
+  const shaderMod = device.createShaderModule({ code: wgsl });
+  const pipeline = device.createRenderPipeline({
+    layout: "auto",
+    vertex: { module: shaderMod, entryPoint: "vs_main" },
+    fragment: { module: shaderMod, entryPoint: "fs_main", targets: [{ format }] },
+    primitive: { topology: "triangle-list" },
+  });
+  const bindGroup = device.createBindGroup({
+    layout: pipeline.getBindGroupLayout(0),
+    entries: [
+      { binding: 0, resource: { buffer: uniformBuf } },
+      { binding: 1, resource: sampler },
+      { binding: 2, resource: diskTex.createView() },
+      { binding: 3, resource: { buffer: emberBuf } },
+    ],
+  });
+
+  function targetSize() {
+    if (forcedW >= 64 && forcedH >= 64) return [forcedW, forcedH];
+    if (forcedSize >= 64) return [forcedSize, forcedSize];
+    const dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+    return [
+      Math.max(64, Math.round(canvas.clientWidth * dpr * drsScale)),
+      Math.max(64, Math.round(canvas.clientHeight * dpr * drsScale)),
+    ];
+  }
+
+  let simMs = 0;
+  let lastT = performance.now();
+  let emaFrameMs = 16.67;
+  let emaWasmMs = 0.0;
+  let frameCount = 0;
+
+  function render(now) {
+    const dtMs = Math.min(now - lastT, 100);
+    lastT = now;
+    if (!paused) simMs = (simMs + dtMs) % LOOP_MS;
+
+    const [cw, ch] = targetSize();
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw;
+      canvas.height = ch;
+    }
+
+    const w0 = performance.now();
+    step_frame(cw, ch, Math.floor(simMs), flags);
+    const wasmMs = performance.now() - w0;
+    emaWasmMs = emaWasmMs * 0.9 + wasmMs * 0.1;
+    emaFrameMs = emaFrameMs * 0.92 + dtMs * 0.08;
+
+    device.queue.writeBuffer(uniformBuf, 0, memBytes, uOff, uLen);
+    device.queue.writeBuffer(emberBuf, 0, memBytes, eOff, eLen);
+
+    const enc = device.createCommandEncoder();
+    const pass = enc.beginRenderPass({
+      colorAttachments: [{
+        view: ctx.getCurrentTexture().createView(),
+        loadOp: "clear",
+        clearValue: { r: 0, g: 0, b: 0, a: 1 },
+        storeOp: "store",
+      }],
+    });
+    pass.setPipeline(pipeline);
+    pass.setBindGroup(0, bindGroup);
+    pass.draw(3);
+    pass.end();
+    device.queue.submit([enc.finish()]);
+
+    if (drsEnabled && frameCount > 20 && frameCount % 30 === 0) {
+      if (emaFrameMs > 24 && drsScale > 0.5) drsScale = Math.max(0.5, drsScale - 0.08);
+      else if (emaFrameMs < 14.5 && drsScale < 1.0) drsScale = Math.min(1.0, drsScale + 0.05);
+    }
+
+    frameCount++;
+    if (!hideHud && frameCount % 12 === 0) {
+      const fps = emaFrameMs > 0 ? (1000 / emaFrameMs) : 0;
+      hud.textContent = hud.classList.contains("expanded")
+        ? `black-hole-kerr-wasm · ${wasmBytes.length} B wasm32 SIMD (0 imports, verified) · ${cw}×${ch} · ${fps.toFixed(1)} fps · Wasm ${emaWasmMs.toFixed(3)} ms · loop ${(simMs / 1000).toFixed(2)}s / 10s · 24 embers`
+        : `${wasmBytes.length} B wasm32 · ${cw}×${ch} · ${fps.toFixed(0)} fps · ${emaWasmMs.toFixed(3)} ms`;
+    }
+    window.__blackHole = { ready: true, frameCount, cw, ch, wasmBytes: wasmBytes.length, wasmMs: emaWasmMs };
+    requestAnimationFrame(render);
+  }
+  syncButtons();
+  requestAnimationFrame(render);
+}
+
+main().catch((err) => showFallback(err?.message || String(err), "WebGPU initialization error"));
+</script>
+</body>
+</html>
